@@ -319,7 +319,6 @@ void application::_emit(calling_rule rule, const std::list<connection::ptr> & co
 {
     auto this_thread_id = std::this_thread::get_id();
 
-    std::unique_lock __locker(*this);
     switch(rule)
     {
     case calling_rule::automatic:
@@ -348,7 +347,7 @@ void application::_emit(calling_rule rule, const std::list<connection::ptr> & co
 
 void application::_add_connection(const object * sender, const void * source, object * receiver, const connection::ptr & conn)
 {
-    std::unique_lock __locker(*this);
+    std::unique_lock __locker(p->connections_mut);
     p->connections[sender][source][receiver].insert(conn);
     METACALL_DEBUG_PRINT_CONNS(__FUNCTION__, p->connections);
 }
@@ -389,8 +388,9 @@ int application::exec()
                     for(auto & c : std::get<0>(call))
                     {
                         METACALL_DEBUG_PRINT(__FUNCTION__, c);
-                         __locker.unlock();
+                        __locker.unlock();
                         c->invoke(std::get<1>(call));
+                        __locker.lock();
                     }
 
                     //`front` can be already invalid here
@@ -406,6 +406,7 @@ int application::exec()
                         auto until = front->first;
                         __locker.unlock();
                         p->call_notif.wait(until);
+                        __locker.lock();
                     }
                 }
                 else

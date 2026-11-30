@@ -129,7 +129,7 @@ public:
     template<typename ObjT, typename ...ArgT>
     void emit(ObjT * sender, void(ObjT::*source)(ArgT...), const typename std::remove_reference<ArgT>::type & ... args)
     {
-        emit<ObjT, ArgT...>(calling_rule::direct, sender, source, std::move(args)...);
+        emit<ObjT, ArgT...>(calling_rule::automatic, sender, source, std::move(args)...);
     }
 
     template<typename RetT, typename ...ArgT>

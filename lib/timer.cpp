@@ -27,8 +27,7 @@ struct timer::_private : public object
     void triggered()
     {
         that->trigger();
-        assert(remaining > 0);
-        if(--remaining > 0)
+        if(remaining > 0 && --remaining > 0)
             that->app()->call(last += timeout, application::calling_rule::priority,
                               conn = application::make_connection(that, this, &timer::_private::triggered));
         else
